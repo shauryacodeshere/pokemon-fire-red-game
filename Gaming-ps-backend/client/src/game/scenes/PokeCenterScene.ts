@@ -122,7 +122,7 @@ export default class PokeCenterScene extends Phaser.Scene {
         this.add.text(nurseX, nurseY - 24, 'Nurse Joy', {
             fontSize: '8px', color: '#f06090', fontFamily: 'monospace', fontStyle: 'bold',
         }).setOrigin(0.5).setDepth(3)
-        this.nurseZone = this.add.zone(nurseX, nurseY, 50, 50).setOrigin(0.5)
+        this.nurseZone = this.add.zone(nurseX, counterY + 36, 60, 40).setOrigin(0.5)
         this.physics.add.existing(this.nurseZone, true)
 
         // ── Heal zone (at counter front) ───────────────────────────

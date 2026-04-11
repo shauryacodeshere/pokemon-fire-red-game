@@ -82,6 +82,7 @@ export default class TrainerBattleScene extends Phaser.Scene {
 
     private pendingOutcome: null | 'won' | 'lost' = null
     private _faintSwitchPending = false
+    private _isFetching = false
     private uiReady  = false
     private _exiting = false
 
@@ -99,6 +100,7 @@ export default class TrainerBattleScene extends Phaser.Scene {
         this.fightIndex = 0
         this.pendingOutcome = null
         this._faintSwitchPending = false
+        this._isFetching = false
         this.uiReady = false
         this._exiting = false
         this.menuTexts = []
@@ -307,6 +309,8 @@ export default class TrainerBattleScene extends Phaser.Scene {
             if (Phaser.Input.Keyboard.JustDown(this.spaceKey)) {
                 if (this.textQueue.length > 0) {
                     this.showNextText()
+                } else if (this._isFetching) {
+                    // Waiting for network response, do nothing
                 } else if (this._faintSwitchPending) {
                     this._faintSwitchPending = false
                     this.openFaintPartyMenu()
@@ -547,9 +551,18 @@ export default class TrainerBattleScene extends Phaser.Scene {
     private async handleOppFainted(pName: string, dmg: number, moveName: string) {
         const nextIdx = this.oppIndex + 1
 
+        this.textQueue = [
+            `${pName} used ${moveName}!`,
+            `It dealt ${dmg} damage!`,
+            `${this.currentOpp.trainerName}'s ${this.currentOpp.name} fainted!`,
+        ]
+        this.showNextText()
+
+        this._isFetching = true
         // Award XP + money for this opponent
         playerState.updateHp(this.activeMon.id, this.playerHp)
         const reward = await playerState.awardBattleReward(this.activeMon.id, this.oppLevel)
+        this._isFetching = false
 
         const rewardMsgs: string[] = []
         if (reward) {
@@ -568,25 +581,13 @@ export default class TrainerBattleScene extends Phaser.Scene {
             // All opponents defeated!
             this.pendingOutcome = 'won'
             eventBus.emit(GameEvents.BATTLE_WIN, { trainerTeam: this.battleData.trainerTeamName })
-            this.textQueue = [
-                `${pName} used ${moveName}!`,
-                `It dealt ${dmg} damage!`,
-                `${this.currentOpp.trainerName}'s ${this.currentOpp.name} fainted!`,
-                ...rewardMsgs,
-                `You defeated ${this.battleData.trainerTeamName}!`,
-            ]
-            this.showNextText()
+            this.textQueue.push(...rewardMsgs, `You defeated ${this.battleData.trainerTeamName}!`)
+            if (this.msgText.text === '') this.showNextText()
         } else {
             // More opponents coming
             const next = this.battleData.opponents[nextIdx]
-            this.textQueue = [
-                `${pName} used ${moveName}!`,
-                `It dealt ${dmg} damage!`,
-                `${this.currentOpp.trainerName}'s ${this.currentOpp.name} fainted!`,
-                ...rewardMsgs,
-                `${next.trainerName} sends out ${next.name}!`,
-            ]
-            this.showNextText()
+            this.textQueue.push(...rewardMsgs, `${next.trainerName} sends out ${next.name}!`)
+            if (this.msgText.text === '') this.showNextText()
             this.oppIndex = nextIdx
 
             this.time.delayedCall(0, () => {

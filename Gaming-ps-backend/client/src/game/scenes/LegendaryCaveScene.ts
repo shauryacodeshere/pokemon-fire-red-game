@@ -107,6 +107,7 @@ export default class LegendaryCaveScene extends Phaser.Scene {
         this.legendaryRevealed = false
         this.kadsCaught = false
         this.kadsBattleStarted = false
+        this.npcState = 'idle'
         this.dialogue  = new DialogueSystem(this)
         this.notifyUI  = new NotificationUI(this)
         this.cursors   = this.input.keyboard!.createCursorKeys()

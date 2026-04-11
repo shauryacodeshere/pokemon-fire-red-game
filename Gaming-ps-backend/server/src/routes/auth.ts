@@ -10,11 +10,14 @@ const router = Router()
 // POST /auth/register
 router.post('/register', async (req, res) => {
     try {
-        const { username, email, password } = req.body as {
+        let { username, email, password } = req.body as {
             username?: string
             email?: string
             password?: string
         }
+
+        username = username?.trim().toLowerCase()
+        email = email?.trim().toLowerCase()
 
         if (!username || !email || !password) {
             return res.status(400).json({ error: 'username, email, and password are required' })
@@ -61,7 +64,8 @@ router.post('/register', async (req, res) => {
 // POST /auth/login
 router.post('/login', async (req, res) => {
     try {
-        const { username, password } = req.body as { username?: string; password?: string }
+        let { username, password } = req.body as { username?: string; password?: string }
+        username = username?.trim().toLowerCase()
 
         if (!username || !password) {
             return res.status(400).json({ error: 'username and password are required' })

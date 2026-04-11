@@ -66,9 +66,9 @@ export default class WildEncounterScene extends Phaser.Scene {
 
     private pendingOutcome: null | 'won' | 'caught' | 'lost' | 'escaped' = null
 
-    // Faint-switch flow (replaces timer-based polling)
     private _faintSwitchPending: 'party' | 'auto' | null = null
     private _faintAutoMon: PartyMon | null = null
+    private _isFetching = false
 
     // Poké Ball inventory
     private pokeBallCount  = 0
@@ -91,6 +91,7 @@ export default class WildEncounterScene extends Phaser.Scene {
         this.pendingOutcome = null
         this._faintSwitchPending = null
         this._faintAutoMon = null
+        this._isFetching = false
         this.pokeBallCount = 0
         this.greatBallCount = 0
         this.uiReady = false
@@ -330,6 +331,8 @@ export default class WildEncounterScene extends Phaser.Scene {
             if (Phaser.Input.Keyboard.JustDown(this.spaceKey)) {
                 if (this.textQueue.length > 0) {
                     this.showNextText()
+                } else if (this._isFetching) {
+                    // Do nothing, wait for network to resolve
                 } else if (this._faintSwitchPending === 'party') {
                     this._faintSwitchPending = null
                     this.openFaintPartyMenu()
@@ -616,10 +619,13 @@ export default class WildEncounterScene extends Phaser.Scene {
     // ═══════════════════════════════════════════════════════════════
 
     private async handleBattleWin() {
+        this._isFetching = true
         eventBus.emit(GameEvents.BATTLE_WIN, { enemyLevel: this.wildLevel })
         playerState.updateHp(this.activeMon.id, this.playerHp)
 
         const reward = await playerState.awardBattleReward(this.activeMon.id, this.wildLevel)
+        this._isFetching = false
+
         if (reward) {
             this.textQueue.push(`+${reward.xpGain} XP!`)
             this.textQueue.push(`+${reward.moneyReward}₽ earned!`)
@@ -633,6 +639,8 @@ export default class WildEncounterScene extends Phaser.Scene {
             this.playerMaxHp = reward.newMaxHp
             this.updatePlayerPanel()
         }
+
+        if (this.msgText.text === '') this.showNextText()
     }
 
     // ═══════════════════════════════════════════════════════════════
