@@ -76,7 +76,7 @@ export class ShopUI {
         const resolvedToken = token || useAuthStore.getState().token || ''
 
         // Fetch shop items + money
-        const base = (import.meta as any).env?.VITE_API_URL ?? 'http://localhost:3001'
+        const base = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3001'
         try {
             const [shopRes, invRes] = await Promise.all([
                 fetch(`${base}/inventory/shop`, { headers: { Authorization: `Bearer ${resolvedToken}` } }),
@@ -264,7 +264,7 @@ export class ShopUI {
             this.descText.setText("You don't have enough money!")
             return
         }
-        const base = (import.meta as any).env?.VITE_API_URL ?? 'http://localhost:3001'
+        const base = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3001'
         const token = (this.scene.registry.get('token') as string) || useAuthStore.getState().token || ''
         try {
             const res = await fetch(`${base}/inventory/buy`, {

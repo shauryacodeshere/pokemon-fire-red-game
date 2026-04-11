@@ -36,7 +36,7 @@ class OverworldSocket {
     connect(token: string) {
         if (this.socket?.connected) return
 
-        const base = (import.meta as any).env?.VITE_SOCKET_URL ?? 'http://localhost:3001'
+        const base = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3001'
         this.socket = io(`${base}/overworld`, {
             auth: { token },
             transports: ['websocket'],
@@ -93,7 +93,7 @@ export const overworldSocket = new OverworldSocket()
 
 export async function loadStoryFlags(token: string) {
     try {
-        const base = (import.meta as any).env?.VITE_API_URL ?? 'http://localhost:3001'
+        const base = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3001'
         const res = await fetch(`${base}/story/flags`, {
             headers: { Authorization: `Bearer ${token}` },
         })
@@ -110,7 +110,7 @@ export async function setStoryFlag(
     value: boolean = true,
 ) {
     try {
-        const base = (import.meta as any).env?.VITE_API_URL ?? 'http://localhost:3001'
+        const base = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3001'
         await fetch(`${base}/story/flags`, {
             method: 'POST',
             headers: {

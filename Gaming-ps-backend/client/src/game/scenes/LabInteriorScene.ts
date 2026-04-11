@@ -188,7 +188,7 @@ export default class LabInteriorScene extends Phaser.Scene {
         this.selecting = true
         const token = this.registry.get('token') as string
         try {
-            const base = (import.meta as any).env?.VITE_API_URL ?? 'http://localhost:3001'
+        const base = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3001'
             const res  = await fetch(`${base}/starter/select`, {
                 method:  'POST',
                 headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },

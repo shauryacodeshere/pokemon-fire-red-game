@@ -101,7 +101,7 @@ export class InventoryUI {
         this.cursor = 0
         this.scroll = 0
 
-        const base = (import.meta as any).env?.VITE_API_URL ?? 'http://localhost:3001'
+        const base = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3001'
         const token = (this.scene.registry.get('token') as string) || useAuthStore.getState().token || ''
         try {
             const res = await fetch(`${base}/inventory`, {
@@ -321,7 +321,7 @@ export class InventoryUI {
         }
 
         // Deduct item on server
-        const base = (import.meta as any).env?.VITE_API_URL ?? 'http://localhost:3001'
+        const base = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3001'
         const token = (this.scene.registry.get('token') as string) || useAuthStore.getState().token || ''
         try {
             await fetch(`${base}/inventory/use`, {

@@ -9,7 +9,7 @@
 import { useAuthStore } from '../../store/authStore'
 import eventBus, { GameEvents } from './GameEventBus'
 
-const API = (import.meta as any).env?.VITE_API_URL ?? 'http://localhost:3001'
+const API = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3001'
 
 export interface PartyMon {
     id: string          // PlayerCreature DB id

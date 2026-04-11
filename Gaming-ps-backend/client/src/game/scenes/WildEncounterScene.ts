@@ -13,7 +13,7 @@ import eventBus, { GameEvents } from '../systems/GameEventBus'
 // ─────────────────────────────────────────────────────────────────────────────
 
 const W = 800, H = 576
-const API = (import.meta as any).env?.VITE_API_URL ?? 'http://localhost:3001'
+const API = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3001'
 
 interface WildData {
     creatureId: string
@@ -127,7 +127,7 @@ export default class WildEncounterScene extends Phaser.Scene {
         } else {
             this.activeMon = {
                 id: '', creatureId: 'flameling', nickname: null,
-                level: 5, xp: 0, currentHp: 50, maxHp: 50, isLead: true,
+                level: 5, xp: 0, currentHp: 50, maxHp: 50, isLead: true, type: 'Fire',
                 moves: [
                     { id: 'tackle', name: 'Tackle', type: 'Normal', power: 40 },
                     { id: 'growl', name: 'Growl', type: 'Normal', power: 0 },

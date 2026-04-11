@@ -18,7 +18,8 @@ export default function LoginPage() {
         setLoading(true)
 
         try {
-            const endpoint = mode === 'login' ? '/auth/login' : '/auth/register'
+            const baseUrl = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3001'
+            const endpoint = `${baseUrl}${mode === 'login' ? '/auth/login' : '/auth/register'}`
             const body = mode === 'login' ? { username, password } : { username, email, password }
 
             const res = await fetch(endpoint, {
